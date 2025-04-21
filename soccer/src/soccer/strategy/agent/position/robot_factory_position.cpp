@@ -8,14 +8,16 @@
 namespace strategy {
 
 RobotFactoryPosition::RobotFactoryPosition(int r_id, rclcpp::Node::SharedPtr node)
-    : Position(r_id, "RobotFactoryPosition"), kicker_picker_(std::move(node), r_id) {
+    : Position(r_id, "RobotFactoryPosition"), kicker_picker_(node, r_id) {
+    SPDLOG_INFO("Count: {}", node.use_count());
     if (robot_id_ == 0) {
         current_position_ = std::make_unique<Goalie>(robot_id_);
     } else if (robot_id_ == 1 || robot_id_ == 2) {
         current_position_ = std::make_unique<Offense>(robot_id_);
     } else {
-        current_position_ = std::make_unique<Defense>(robot_id_);
+        current_position_ = std::make_unique<Defense>(robot_id_, node);
     }
+    node_ = std::move(node);
 }
 
 std::optional<RobotIntent> RobotFactoryPosition::derived_get_task([

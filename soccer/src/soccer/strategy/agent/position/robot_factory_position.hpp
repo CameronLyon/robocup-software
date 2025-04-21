@@ -116,6 +116,8 @@ public:
 private:
     std::unique_ptr<Position> current_position_;
 
+    rclcpp::Node::SharedPtr node_;
+
     KickerPickerClient kicker_picker_;
     OverridingPositions override_play_position_{OverridingPositions::AUTO};
 
@@ -148,7 +150,11 @@ private:
             // This line requires Pos to implement the constructor Pos(const
             // Position&)
             current_position_->die();
-            current_position_ = std::make_unique<Pos>(*current_position_);
+            if constexpr (std::is_same_v<Pos, Defense>) {
+                current_position_ = std::make_unique<Pos>(*current_position_, node_);
+            } else {
+                current_position_ = std::make_unique<Pos>(*current_position_);
+            }
             SPDLOG_INFO("Robot {}: change {}", robot_id_, current_position_->get_name());
         }
     }

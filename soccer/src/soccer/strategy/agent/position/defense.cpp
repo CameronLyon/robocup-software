@@ -2,11 +2,13 @@
 
 namespace strategy {
 
-Defense::Defense(int r_id) : Position(r_id, "Defense"), marker_{field_dimensions_} {}
+Defense::Defense(int r_id, rclcpp::Node::SharedPtr node) : 
+    Position(r_id, "Defense"), marker_{field_dimensions_}, waller_client_{std::move(node), static_cast<uint8_t>(r_id)} {}
 
-Defense::Defense(const Position& other) : Position{other}, marker_{field_dimensions_} {
-    position_name_ = "Defense";
-    walling_robots_ = {};
+Defense::Defense(const Position& other, rclcpp::Node::SharedPtr node) :
+    Position{other}, marker_{field_dimensions_}, waller_client_{std::move(node), static_cast<uint8_t>(robot_id_)} {
+        position_name_ = "Defense";
+        walling_robots_ = {};
 }
 
 std::optional<RobotIntent> Defense::derived_get_task(RobotIntent intent) {
@@ -30,7 +32,7 @@ Defense::State Defense::update_state() {
     double distance_to_ball = robot_position.dist_to(ball_position);
 
     if (current_state_ != WALLING && current_state_ != JOINING_WALL && waller_id_ != -1) {
-        send_leave_wall_request();
+        waller_client_.leave_group();
         walling_robots_ = {(u_int8_t)robot_id_};
         waller_id_ = -1;
     }
@@ -39,10 +41,14 @@ Defense::State Defense::update_state() {
         case IDLING:
             break;
         case JOINING_WALL:
-            send_join_wall_request();
+            waller_client_.join_group([this, &next_state](WallerClient::Result result) {
+                if (result.am_i_member) {
+                    walling_robots_ = result.walling_robots.value();
+                    waller_id_ = get_waller_id();
+                    next_state = WALLING;
+                }
+            });
             // SPDLOG_INFO("join wall {}", robot_id_);
-            next_state = WALLING;
-            walling_robots_ = {(u_int8_t)robot_id_};
             break;
         case WALLING:
             // If a wall is already full,
@@ -50,7 +56,7 @@ Defense::State Defense::update_state() {
             // and make them a marker instead.
             if (walling_robots_.size() > kMaxWallers &&
                 this->robot_id_ == *max_element(walling_robots_.begin(), walling_robots_.end())) {
-                send_leave_wall_request();
+                waller_client_.leave_group();
                 // SPDLOG_INFO("leave wall {}", robot_id_);
                 next_state = ENTERING_MARKING;
             }
@@ -307,7 +313,7 @@ int Defense::get_waller_id() {
 
 void Defense::die() {
     if (current_state_ == WALLING) {
-        send_leave_wall_request();
+        waller_client_.leave_group();
     }
 }
 

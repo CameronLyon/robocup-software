@@ -22,7 +22,9 @@ namespace strategy {
 
 KickerPickerClient::KickerPickerClient(rclcpp::Node::SharedPtr node, uint8_t robot_id)
     : node_{std::move(node)}, robot_id_{robot_id}, selected_kicker_{KickerPicker::kInvalidRobotId} {
+    SPDLOG_INFO("Count: {}", node_.use_count());
     client_ = node_->create_client<rj_msgs::srv::KickerPicker>("kicker_picker_srv");
+    SPDLOG_INFO("Here"); // only reaching once?
 }
 
 void KickerPickerClient::join_group(StatusCallback callback) {

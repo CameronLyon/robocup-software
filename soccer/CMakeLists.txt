@@ -88,6 +88,7 @@ add_executable(global_param_server_node)
 add_executable(agent_action_client_node)
 add_executable(straight_line_test_node)
 add_executable(kicker_picker_node)
+add_executable(waller_coordinator_node)
 
 if(BUILD_TESTING)
   add_executable(test-soccer)
@@ -195,6 +196,9 @@ set(STRAIGHT_LINE_TEST_NODE_DEPS_LIBRARIES robocup)
 set(KICKER_PICKER_NODE_DEPS_SYSTEM_LIBRARIES)
 set(KICKER_PICKER_NODE_DEPS_LIBRARIES robocup)
 
+set(WALLER_COORDINATOR_NODE_DEPS_SYSTEM_LIBRARIES)
+set(WALLER_COORDINATOR_NODE_DEPS_LIBRARIES robocup)
+
 # ======================================================================
 # Include and Linking
 # ======================================================================
@@ -264,6 +268,9 @@ target_link_libraries(straight_line_test_node PRIVATE ${STRAIGHT_LINE_TEST_NODE_
 # -- kicker_picker_node --
 target_link_libraries(kicker_picker_node PUBLIC ${KICKER_PICKER_NODE_DEPS_SYSTEM_LIBRARIES} ${KICKER_PICKER_NODE_DEPS_LIBRARIES})
 
+# -- waller_coordinator_node --
+target_link_libraries(waller_coordinator_node PUBLIC ${WALLER_COORDINATOR_NODE_DEPS_SYSTEM_LIBRARIES} ${WALLER_COORDINATOR_NODE_DEPS_LIBRARIES})
+
 # ======================================================================
 # Testing
 # ======================================================================
@@ -310,6 +317,7 @@ install(
         agent_action_client_node
         straight_line_test_node
         kicker_picker_node
+        waller_coordinator_node
         DESTINATION lib/${CMAKE_PROJECT_NAME})
 
 install(

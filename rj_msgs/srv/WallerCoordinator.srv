@@ -1,0 +1,5 @@
+# Request a robot to be added to or removed from the waller group
+uint8 robot_id     # ID of the robot (0 to kNumShells-1)
+bool wants_to_wall # True to add robot to waller group, false to remove it
+---
+bool success      # Did it join the group

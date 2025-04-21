@@ -18,6 +18,7 @@
 #include "rj_geometry/geometry_conversions.hpp"
 #include "rj_geometry/point.hpp"
 #include "waller.hpp"
+#include "strategy/coordinator/waller_client.hpp"
 
 namespace strategy {
 
@@ -27,9 +28,9 @@ namespace strategy {
  */
 class Defense : public Position {
 public:
-    Defense(int r_id);
+    Defense(int r_id, rclcpp::Node::SharedPtr node);
     ~Defense() override = default;
-    Defense(const Position& other);
+    Defense(const Position& other,  rclcpp::Node::SharedPtr node);
 
     void receive_communication_response(communication::AgentPosResponseWrapper response) override;
     communication::PosAgentResponseWrapper receive_communication_request(
@@ -112,6 +113,8 @@ private:
      * @param join_response the response from another robot that this robot can join the wall
      */
     void handle_join_wall_response(communication::JoinWallResponse join_response);
+
+    WallerClient waller_client_;
 
     std::vector<u_int8_t> walling_robots_ = {};
     int waller_id_ = -1;
