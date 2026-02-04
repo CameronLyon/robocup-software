@@ -137,7 +137,7 @@ Offense::State Offense::next_state() {
             // Stay in this state until either:
             // a) Incoming Ball Request received
             // b) Timed out
-            // both of which are handled in other member functions
+            // both of which are handled in other member functions.
             return RECEIVING_START;
         }
 
